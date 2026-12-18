@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Recommended Learning &mdash; ProfileOnBoarder{% endblock %}
+
+{% block content %}
+<h1>Recommended Learning</h1>
+<p class="text-muted">Skill gaps identified by AI based on your matched job postings.</p>
+
+{% include "partials/search_box.html" with query=search_query placeholder="Search by skill or platform..." %}
+
+<div class="card">
+    {% if recommendations %}
+        {% for rec in recommendations %}
+            <div class="recommendation-card">
+                <div>
+                    <strong>{{ rec.missing_skill }}</strong>
+                    <div class="text-sm text-muted">
+                        {{ rec.get_resource_type_display }} on {{ rec.resource_platform|default:"a recommended platform" }}
+                        {% if rec.resource_link %} &middot; <a href="{{ rec.resource_link }}" target="_blank" rel="noopener">View resource</a>{% endif %}
+                    </div>
+                </div>
+                <span class="badge {% if rec.priority_level == 3 %}badge-danger{% elif rec.priority_level == 2 %}badge-warning{% else %}badge-neutral{% endif %}">{{ rec.get_priority_level_display }} Priority</span>
+            </div>
+        {% endfor %}
+    {% elif search_query %}
+        <div class="empty-state">
+            <h3>No recommendations match "{{ search_query }}"</h3>
+            <a href="{% url 'job_seekers:recommendations' %}" class="btn btn-outline">Clear search</a>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No recommendations yet</h3>
+            <p>Once you have job matches, AI will suggest skills to learn and where to learn them.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

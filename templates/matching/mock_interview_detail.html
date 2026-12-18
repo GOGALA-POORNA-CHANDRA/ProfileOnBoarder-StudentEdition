@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Mock Interview &mdash; ProfileOnBoarder{% endblock %}
+
+{% block content %}
+<h1>Mock Interview</h1>
+<p class="text-muted">{{ interview.application.job_posting.job_title }} at {{ interview.application.job_posting.employer.company_name }}</p>
+
+{% if interview.ai_feedback %}
+    <div class="card">
+        <div class="card-header">
+            <h3>Overall Feedback</h3>
+            <span class="badge badge-primary">{{ interview.ai_feedback.overall_score|default:"—" }}/100</span>
+        </div>
+        <p>{{ interview.ai_feedback.overall_feedback }}</p>
+    </div>
+{% endif %}
+
+<div class="card">
+    <form method="post">
+        {% csrf_token %}
+        {% for question in interview.interview_questions %}
+            <div class="interview-question">
+                <h4><span class="question-number">{{ forloop.counter }}</span>{{ question }}</h4>
+
+                <div class="form-group mt-2">
+                    <label for="answer_{{ forloop.counter0 }}">Your answer</label>
+                    <textarea id="answer_{{ forloop.counter0 }}" name="answer_{{ forloop.counter0 }}" rows="3">{% if interview.user_answers|length > forloop.counter0 %}{{ interview.user_answers|slice:forloop.counter|last }}{% endif %}</textarea>
+                </div>
+
+                {% if interview.ai_feedback and interview.ai_feedback.per_question_feedback %}
+                    {% for fb in interview.ai_feedback.per_question_feedback %}
+                        {% if fb.question_index == forloop.parentloop.counter0 %}
+                            <div class="feedback-box">
+                                <strong>AI Feedback ({{ fb.score }}/100):</strong> {{ fb.feedback }}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                {% endif %}
+
+                <details class="mt-2">
+                    <summary class="text-sm">Show sample answer</summary>
+                    <p class="text-sm mt-2">{{ interview.correct_answers|slice:forloop.counter|last }}</p>
+                </details>
+            </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary mt-3">Submit Answers for AI Feedback</button>
+    </form>
+</div>
+{% endblock %}

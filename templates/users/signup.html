@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Sign Up as {{ role_label }} &mdash; ProfileOnBoarder{% endblock %}
+
+{% block content %}
+<div class="card auth-card">
+    <div class="card-header">
+        <h2>Create your {{ role_label }} account</h2>
+    </div>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="field-row">
+            <div class="form-group">
+                <label for="{{ form.first_name.id_for_label }}">First name</label>
+                {{ form.first_name }}
+                {% if form.first_name.errors %}<div class="form-errors">{{ form.first_name.errors|join:", " }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.last_name.id_for_label }}">Last name</label>
+                {{ form.last_name }}
+                {% if form.last_name.errors %}<div class="form-errors">{{ form.last_name.errors|join:", " }}</div>{% endif %}
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.username.id_for_label }}">Username</label>
+            {{ form.username }}
+            {% if form.username.errors %}<div class="form-errors">{{ form.username.errors|join:", " }}</div>{% endif %}
+        </div>
+
+        <div class="field-row">
+            <div class="form-group">
+                <label for="{{ form.email.id_for_label }}">Email</label>
+                {{ form.email }}
+                {% if form.email.errors %}<div class="form-errors">{{ form.email.errors|join:", " }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.phone.id_for_label }}">Phone</label>
+                {{ form.phone }}
+                {% if form.phone.errors %}<div class="form-errors">{{ form.phone.errors|join:", " }}</div>{% endif %}
+            </div>
+        </div>
+
+        <div class="field-row">
+            <div class="form-group">
+                <label for="{{ form.password1.id_for_label }}">Password</label>
+                {{ form.password1 }}
+                {% if form.password1.errors %}<div class="form-errors">{{ form.password1.errors|join:", " }}</div>{% endif %}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.password2.id_for_label }}">Confirm password</label>
+                {{ form.password2 }}
+                {% if form.password2.errors %}<div class="form-errors">{{ form.password2.errors|join:", " }}</div>{% endif %}
+            </div>
+        </div>
+
+        {% if form.non_field_errors %}<div class="form-errors mt-2">{{ form.non_field_errors|join:", " }}</div>{% endif %}
+
+        <button type="submit" class="btn btn-primary btn-block mt-3">Create Account</button>
+    </form>
+
+    <p class="text-sm mt-4 text-center">
+        Already have an account? <a href="{% url 'users:login' %}">Log in</a>
+    </p>
+    <p class="text-sm text-center">
+        {% if signup_type == 'job_seeker' %}
+            Hiring instead? <a href="{% url 'users:signup_employer' %}">Create an employer account</a>
+        {% else %}
+            Looking for a job? <a href="{% url 'users:signup_job_seeker' %}">Create a job seeker account</a>
+        {% endif %}
+    </p>
+</div>
+{% endblock %}

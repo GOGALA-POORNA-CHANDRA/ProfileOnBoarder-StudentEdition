@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Mock Interviews &mdash; ProfileOnBoarder{% endblock %}
+
+{% block content %}
+<h1>Mock Interviews</h1>
+<p class="text-muted">For your application to <strong>{{ application.job_posting.job_title }}</strong> at {{ application.job_posting.employer.company_name }}.</p>
+
+<div class="card">
+    {% if attempts %}
+        {% for attempt in attempts %}
+            <div class="list-row">
+                <div class="list-row-main">
+                    <h4>Attempt from {{ attempt.created_date|date:"M j, Y H:i" }}</h4>
+                    <div class="list-row-meta">
+                        {{ attempt.interview_questions|length }} questions
+                        {% if attempt.ai_feedback %} &middot; Overall score: {{ attempt.ai_feedback.overall_score|default:"—" }}/100{% else %} &middot; Awaiting your answers{% endif %}
+                    </div>
+                </div>
+                <a href="{% url 'matching:mock_interview_detail' attempt.id %}" class="btn btn-outline btn-sm">Open</a>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <h3>Generating your questions&hellip;</h3>
+            <p>This can take up to a minute. Refresh this page shortly.</p>
+        </div>
+    {% endif %}
+
+    <form action="{% url 'matching:start_mock_interview' application.id %}" method="post" class="mt-4">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-secondary">Start a New Attempt</button>
+    </form>
+</div>
+{% endblock %}

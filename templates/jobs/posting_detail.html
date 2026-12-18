@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+{% block title %}{{ posting.job_title }} &mdash; ProfileOnBoarder{% endblock %}
+
+{% block content %}
+<div class="flex-between">
+    <div>
+        <h1>{{ posting.job_title }}</h1>
+        <p class="text-muted mb-0">
+            <span class="badge {% if posting.posting_status == 'open' %}badge-success{% elif posting.posting_status == 'filled' %}badge-primary{% else %}badge-neutral{% endif %}">
+                {{ posting.get_posting_status_display }}
+            </span>
+            {% if posting.extraction_status == 'processing' %}
+                <span class="badge badge-warning">AI extraction in progress&hellip;</span>
+            {% elif posting.manual_review_required %}
+                <span class="badge badge-danger">Needs manual review</span>
+            {% endif %}
+        </p>
+    </div>
+    <div class="flex-gap-2">
+        <a href="{% url 'jobs:edit_posting' posting.id %}" class="btn btn-outline">Edit Posting</a>
+        <form action="{% url 'jobs:update_status' posting.id %}" method="post" class="flex-gap-2">
+            {% csrf_token %}
+            <select name="posting_status" class="form-input" style="width:auto;">
+                <option value="open" {% if posting.posting_status == 'open' %}selected{% endif %}>Open</option>
+                <option value="closed" {% if posting.posting_status == 'closed' %}selected{% endif %}>Closed</option>
+                <option value="filled" {% if posting.posting_status == 'filled' %}selected{% endif %}>Filled</option>
+            </select>
+            <button type="submit" class="btn btn-outline">Update Status</button>
+        </form>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-header"><h3>AI-Extracted Details</h3></div>
+    <div class="field-row">
+        <div>
+            <p class="text-sm mb-0"><strong>Job Role:</strong> {{ posting.job_role|default:"—" }}</p>
+            <p class="text-sm mb-0"><strong>Location:</strong> {{ posting.job_location|default:"—" }}</p>
+            <p class="text-sm mb-0"><strong>Positions:</strong> {{ posting.num_positions|default:"—" }}</p>
+            <p class="text-sm mb-0"><strong>Qualification:</strong> {{ posting.required_qualification|default:"—" }}</p>
+        </div>
+        <div>
+            <p class="text-sm mb-0"><strong>Offered CTC:</strong> {{ posting.offered_ctc|default:"—" }}</p>
+            <p class="text-sm mb-0"><strong>Work From Home:</strong> {{ posting.get_work_from_home_display|default:"—" }}</p>
+        </div>
+    </div>
+    <p class="text-sm mt-3 mb-0"><strong>Required Skills:</strong></p>
+    <ul class="chip-list mt-2">
+        {% for skill in posting.required_skills.all %}
+            <li class="chip">{{ skill.name }}</li>
+        {% empty %}
+            <span class="text-sm text-muted">None extracted yet.</span>
+        {% endfor %}
+    </ul>
+</div>
+
+<div class="card">
+    <div class="card-header"><h3>Original Job Description</h3></div>
+    <p class="text-sm" style="white-space: pre-wrap;">{{ posting.job_description }}</p>
+</div>
+
+<div class="card">
+    <div class="section-title"><h3>AI-Matched Candidates</h3></div>
+    {% include "partials/search_box.html" with query=candidate_query param_name="candidate_q" placeholder="Search candidates by name, location, or qualification..." extra_param_name="applicant_q" extra_param_value=applicant_query %}
+    {% if matches %}
+        {% for match in matches %}
+            <div class="list-row">
+                <div class="list-row-main">
+                    <h4>{{ match.job_seeker.full_name }}</h4>
+                    <div class="list-row-meta">{{ match.job_seeker.current_location|default:"Location unknown" }} &middot; {{ match.job_seeker.total_experience|default:"?" }} yrs experience</div>
+                </div>
+                <div class="match-score" style="width: 160px;">
+                    <div class="match-score-track">
+                        <div class="match-score-fill" style="width: {{ match.matching_score }}%;"></div>
+                    </div>
+                    <div class="match-score-value {% if match.matching_score >= 80 %}strong{% elif match.matching_score >= 60 %}moderate{% else %}weak{% endif %}">{{ match.matching_score }}%</div>
+                </div>
+            </div>
+        {% endfor %}
+    {% elif candidate_query %}
+        <p class="text-sm text-muted">No matched candidates found for "{{ candidate_query }}".</p>
+    {% else %}
+        <p class="text-sm text-muted">No AI-matched candidates yet.</p>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="section-title"><h3>Applicants</h3></div>
+    {% include "partials/search_box.html" with query=applicant_query param_name="applicant_q" placeholder="Search applicants by name or status..." extra_param_name="candidate_q" extra_param_value=candidate_query %}
+    {% if applicants %}
+        <table>
+            <thead>
+                <tr><th>Candidate</th><th>Status</th><th>Applied</th><th>Mock Interview</th></tr>
+            </thead>
+            <tbody>
+                {% for app in applicants %}
+                    <tr>
+                        <td>{{ app.job_seeker.full_name }}</td>
+                        <td><span class="badge badge-primary">{{ app.get_application_status_display }}</span></td>
+                        <td>{{ app.applied_date|date:"M j, Y" }}</td>
+                        <td>{% if app.mock_interview_taken %}<span class="badge badge-success">Completed</span>{% else %}<span class="badge badge-neutral">Not yet</span>{% endif %}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% elif applicant_query %}
+        <p class="text-sm text-muted">No applicants found for "{{ applicant_query }}".</p>
+    {% else %}
+        <p class="text-sm text-muted">No applicants yet.</p>
+    {% endif %}
+</div>
+{% endblock %}

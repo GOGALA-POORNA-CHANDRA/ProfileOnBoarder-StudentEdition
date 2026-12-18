@@ -1,0 +1,15 @@
+{% comment %}
+Usage: {% include "partials/search_box.html" with query=search_query placeholder="Search..." %}
+Optional (for pages with more than one independent search box, e.g. posting_detail.html):
+  param_name="q"                 -- GET param name this box submits (defaults to "q")
+  extra_param_name="other_q"     -- name of a sibling search box's param to preserve
+  extra_param_value=other_query  -- current value of that sibling param
+{% endcomment %}
+<form method="get" class="search-bar">
+    {% if extra_param_name %}<input type="hidden" name="{{ extra_param_name }}" value="{{ extra_param_value }}">{% endif %}
+    <input type="text" name="{{ param_name|default:'q' }}" value="{{ query }}" placeholder="{{ placeholder }}" class="form-input">
+    <button type="submit" class="btn btn-outline btn-sm">Search</button>
+    {% if query %}
+        <a href="?{% if extra_param_name %}{{ extra_param_name }}={{ extra_param_value|urlencode }}{% endif %}" class="btn btn-outline btn-sm">Clear</a>
+    {% endif %}
+</form>

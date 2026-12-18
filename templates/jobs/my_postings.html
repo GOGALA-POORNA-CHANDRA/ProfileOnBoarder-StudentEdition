@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}My Job Postings &mdash; ProfileOnBoarder{% endblock %}
+
+{% block content %}
+<div class="flex-between">
+    <h1>My Job Postings</h1>
+    <a href="{% url 'jobs:create_posting' %}" class="btn btn-primary">Post a Job</a>
+</div>
+
+{% include "partials/search_box.html" with query=search_query placeholder="Search by title, role, location, or CTC..." %}
+
+<div class="card">
+    {% if postings %}
+        {% for posting in postings %}
+            <div class="list-row">
+                <div class="list-row-main">
+                    <h4><a href="{% url 'jobs:posting_detail' posting.id %}">{{ posting.job_title }}</a></h4>
+                    <div class="list-row-meta">
+                        {{ posting.job_location|default:"Location pending AI extraction" }} &middot;
+                        {{ posting.num_positions|default:"?" }} position(s) &middot;
+                        {{ posting.created_date|date:"M j, Y" }}
+                    </div>
+                </div>
+                <span class="badge {% if posting.posting_status == 'open' %}badge-success{% elif posting.posting_status == 'filled' %}badge-primary{% else %}badge-neutral{% endif %}">
+                    {{ posting.get_posting_status_display }}
+                </span>
+            </div>
+        {% endfor %}
+    {% elif search_query %}
+        <div class="empty-state">
+            <h3>No postings match "{{ search_query }}"</h3>
+            <a href="{% url 'jobs:my_postings' %}" class="btn btn-outline">Clear search</a>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No job postings yet</h3>
+            <a href="{% url 'jobs:create_posting' %}" class="btn btn-primary">Post your first job</a>
+        </div>
+    {% endif %}
+</div>
+
+{% if is_paginated %}
+    <div class="flex-gap-2 mt-4">
+        {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ search_query|urlencode }}" class="btn btn-outline btn-sm">Previous</a>{% endif %}
+        <span class="text-sm text-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ search_query|urlencode }}" class="btn btn-outline btn-sm">Next</a>{% endif %}
+    </div>
+{% endif %}
+{% endblock %}

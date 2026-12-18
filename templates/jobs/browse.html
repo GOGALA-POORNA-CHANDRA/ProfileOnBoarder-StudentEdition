@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Browse Jobs &mdash; ProfileOnBoarder{% endblock %}
+
+{% block content %}
+<h1>Browse Open Jobs</h1>
+<p class="text-muted">All currently open job postings across employers.</p>
+
+{% include "partials/search_box.html" with query=search_query placeholder="Search by title, company, location, or skill..." %}
+
+<div class="card">
+    {% if postings %}
+        {% for posting in postings %}
+            <div class="list-row">
+                <div class="list-row-main">
+                    <h4>{{ posting.job_title }}</h4>
+                    <div class="list-row-meta">
+                        {{ posting.employer.company_name }} &middot;
+                        {{ posting.job_location|default:"Location TBD" }}
+                        {% if posting.offered_ctc %} &middot; {{ posting.offered_ctc }}{% endif %}
+                    </div>
+                </div>
+                {% if posting.id in applied_posting_ids %}
+                    <span class="badge badge-success">Applied</span>
+                {% else %}
+                    <form action="{% url 'jobs:apply' posting.id %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+                    </form>
+                {% endif %}
+            </div>
+        {% endfor %}
+    {% elif search_query %}
+        <div class="empty-state">
+            <h3>No open jobs match "{{ search_query }}"</h3>
+            <a href="{% url 'jobs:browse' %}" class="btn btn-outline">Clear search</a>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No open jobs right now</h3>
+            <p>Check back soon, or view your AI-matched jobs instead.</p>
+            <a href="{% url 'job_seekers:matches' %}" class="btn btn-primary">View My Matches</a>
+        </div>
+    {% endif %}
+</div>
+
+{% if is_paginated %}
+    <div class="flex-gap-2 mt-4">
+        {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}&q={{ search_query|urlencode }}" class="btn btn-outline btn-sm">Previous</a>{% endif %}
+        <span class="text-sm text-muted">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}&q={{ search_query|urlencode }}" class="btn btn-outline btn-sm">Next</a>{% endif %}
+    </div>
+{% endif %}
+{% endblock %}

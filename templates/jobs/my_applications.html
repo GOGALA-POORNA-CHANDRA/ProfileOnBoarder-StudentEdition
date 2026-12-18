@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}My Applications &mdash; ProfileOnBoarder{% endblock %}
+
+{% block content %}
+<h1>My Applications</h1>
+
+{% include "partials/search_box.html" with query=search_query placeholder="Search by job title, company, or status..." %}
+
+<div class="card">
+    {% if applications %}
+        {% for app in applications %}
+            <div class="list-row">
+                <div class="list-row-main">
+                    <h4>{{ app.job_posting.job_title }}</h4>
+                    <div class="list-row-meta">
+                        {{ app.job_posting.employer.company_name }} &middot;
+                        Applied {{ app.applied_date|date:"M j, Y" }} &middot;
+                        <span class="badge badge-primary">{{ app.get_application_status_display }}</span>
+                    </div>
+                </div>
+                <div class="flex-gap-2">
+                    {% if app.mock_interview_taken %}
+                        <a href="{% url 'matching:mock_interview_list' app.id %}" class="btn btn-outline btn-sm">View Mock Interview</a>
+                    {% else %}
+                        <form action="{% url 'matching:start_mock_interview' app.id %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary btn-sm">Take Mock Interview</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    {% elif search_query %}
+        <div class="empty-state">
+            <h3>No applications match "{{ search_query }}"</h3>
+            <a href="{% url 'jobs:my_applications' %}" class="btn btn-outline">Clear search</a>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No applications yet</h3>
+            <p>Apply to a matched job to unlock AI mock interview prep.</p>
+            <a href="{% url 'job_seekers:matches' %}" class="btn btn-primary">View My Matches</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

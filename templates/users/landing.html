@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}ProfileOnBoarder &mdash; AI-Powered Job Matching{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <h1>Let AI match the right talent with the right role, in minutes.</h1>
+    <p class="lead">
+        Upload a resume or post a job description &mdash; our AI extracts the details, scores the matches,
+        and helps job seekers close their skill gaps and prep for interviews.
+    </p>
+
+    <div class="role-cards">
+        <div class="role-card">
+            <div class="icon-badge">JS</div>
+            <h3>I'm a Job Seeker</h3>
+            <p class="text-sm">Upload your resume, get matched to open roles with an AI match score, close skill gaps, and practice with AI mock interviews.</p>
+            <a href="{% url 'users:signup_job_seeker' %}" class="btn btn-primary w-full">Create Job Seeker Account</a>
+        </div>
+        <div class="role-card">
+            <div class="icon-badge">EM</div>
+            <h3>I'm an Employer</h3>
+            <p class="text-sm">Post a job description and let AI extract the key requirements, then instantly see ranked, AI-matched candidates.</p>
+            <a href="{% url 'users:signup_employer' %}" class="btn btn-primary w-full">Create Employer Account</a>
+        </div>
+    </div>
+
+    <p class="mt-5 text-sm">Already have an account? <a href="{% url 'users:login' %}">Log in</a></p>
+</section>
+
+<section class="feature-grid">
+    <div class="feature-item">
+        <h4>AI Resume Extraction</h4>
+        <p>GPT-4 reads every PDF resume and structures name, contact info, experience, skills, and qualifications automatically.</p>
+    </div>
+    <div class="feature-item">
+        <h4>Smart Job-to-Candidate Matching</h4>
+        <p>Every new posting or resume triggers AI matching in both directions, with a transparent 0-100 match score and reasoning.</p>
+    </div>
+    <div class="feature-item">
+        <h4>Skill Gap Recommendations</h4>
+        <p>Job seekers get a personalized list of missing skills with recommended courses and certifications.</p>
+    </div>
+    <div class="feature-item">
+        <h4>AI Mock Interviews</h4>
+        <p>Once you apply to a matched role, practice with AI-generated interview questions and get instant feedback.</p>
+    </div>
+</section>
+{% endblock %}

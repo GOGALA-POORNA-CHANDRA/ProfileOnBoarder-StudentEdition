@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Support &mdash; ProfileOnBoarder{% endblock %}
+
+{% block content %}
+<h1>24/7 Support</h1>
+<p class="text-muted">Ask about the platform or the job market. This assistant is powered by AI.</p>
+
+<div class="card">
+    <div class="chat-window">
+        {% for turn in chat.conversation_json %}
+            <div class="chat-bubble {{ turn.role }}">{{ turn.message }}</div>
+        {% empty %}
+            <p class="text-sm text-muted">Ask your first question below to get started.</p>
+        {% endfor %}
+    </div>
+
+    <form method="post" class="chat-form">
+        {% csrf_token %}
+        {{ form.message }}
+        <button type="submit" class="btn btn-primary">Send</button>
+    </form>
+</div>
+{% endblock %}

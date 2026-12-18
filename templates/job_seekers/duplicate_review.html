@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Profile Review &mdash; ProfileOnBoarder{% endblock %}
+
+{% block content %}
+<h1>Profile Review</h1>
+<p class="text-muted">Our AI flagged the profiles below as potentially duplicating an existing account. Please confirm.</p>
+
+<div class="card">
+    {% if flags %}
+        {% for flag in flags %}
+            <div class="list-row">
+                <div class="list-row-main">
+                    <h4>Possible duplicate detected</h4>
+                    <div class="list-row-meta">Similarity score: {{ flag.similarity_score }}%</div>
+                </div>
+                <div class="btn-group">
+                    <form action="{% url 'job_seekers:duplicate_review' %}" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="flag_id" value="{{ flag.id }}">
+                        <input type="hidden" name="action" value="dismiss">
+                        <button type="submit" class="btn btn-outline btn-sm">Not a duplicate</button>
+                    </form>
+                    <form action="{% url 'job_seekers:duplicate_review' %}" method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="flag_id" value="{{ flag.id }}">
+                        <input type="hidden" name="action" value="confirm">
+                        <button type="submit" class="btn btn-danger btn-sm">Yes, it's a duplicate</button>
+                    </form>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <h3>Nothing to review</h3>
+            <p>No profiles have been flagged as potential duplicates.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

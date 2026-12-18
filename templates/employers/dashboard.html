@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Dashboard &mdash; ProfileOnBoarder{% endblock %}
+
+{% block content %}
+<div class="flex-between">
+    <div>
+        <h1>{{ profile.company_name|default:"Your Company" }}</h1>
+        <p class="text-muted mb-0">
+            {% if profile.is_verified %}
+                <span class="badge badge-success">Verified</span>
+            {% else %}
+                <span class="badge badge-neutral">Unverified</span>
+            {% endif %}
+        </p>
+    </div>
+    <a href="{% url 'jobs:create_posting' %}" class="btn btn-primary">Post a Job</a>
+</div>
+
+<div class="stat-grid mt-5">
+    <div class="stat-tile">
+        <div class="stat-value">{{ postings_count }}</div>
+        <div class="stat-label">Total Job Postings</div>
+    </div>
+    <div class="stat-tile">
+        <div class="stat-value">{{ open_postings_count }}</div>
+        <div class="stat-label">Open Postings</div>
+    </div>
+    <div class="stat-tile">
+        <div class="stat-value">{{ applications_count }}</div>
+        <div class="stat-label">Applications Received</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="section-title">
+        <h3>Recent Job Postings</h3>
+        <a href="{% url 'jobs:my_postings' %}" class="text-sm">View all &rarr;</a>
+    </div>
+
+    {% if postings %}
+        {% for posting in postings %}
+            <div class="list-row">
+                <div class="list-row-main">
+                    <h4><a href="{% url 'jobs:posting_detail' posting.id %}">{{ posting.job_title }}</a></h4>
+                    <div class="list-row-meta">{{ posting.job_location|default:"Location pending AI extraction" }} &middot; {{ posting.created_date|date:"M j, Y" }}</div>
+                </div>
+                <span class="badge {% if posting.posting_status == 'open' %}badge-success{% elif posting.posting_status == 'filled' %}badge-primary{% else %}badge-neutral{% endif %}">
+                    {{ posting.get_posting_status_display }}
+                </span>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <h3>No job postings yet</h3>
+            <p>Post your first job description and let AI extract the details automatically.</p>
+            <a href="{% url 'jobs:create_posting' %}" class="btn btn-primary">Post a Job</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

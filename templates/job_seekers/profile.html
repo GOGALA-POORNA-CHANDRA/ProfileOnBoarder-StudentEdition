@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}My Profile &mdash; ProfileOnBoarder{% endblock %}
+
+{% block content %}
+<h1>My Profile</h1>
+
+{% if profile.manual_review_required %}
+    <div class="alert alert-warning">
+        We couldn't fully extract your resume automatically. Please review and complete the fields below manually,
+        or <a href="{% url 'job_seekers:resume_upload' %}">re-upload your resume</a>.
+    </div>
+{% endif %}
+
+<div class="card">
+    <div class="card-header">
+        <h3>Personal &amp; Professional Details</h3>
+    </div>
+    <form method="post" novalidate>
+        {% csrf_token %}
+
+        <div class="field-row">
+            <div class="form-group">
+                <label for="{{ form.first_name.id_for_label }}">First name</label>
+                {{ form.first_name }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.last_name.id_for_label }}">Last name</label>
+                {{ form.last_name }}
+            </div>
+        </div>
+
+        <div class="field-row">
+            <div class="form-group">
+                <label for="{{ form.contact_number.id_for_label }}">Contact number</label>
+                {{ form.contact_number }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.email_id.id_for_label }}">Email</label>
+                {{ form.email_id }}
+            </div>
+        </div>
+
+        <div class="field-row">
+            <div class="form-group">
+                <label for="{{ form.total_experience.id_for_label }}">Total experience (years)</label>
+                {{ form.total_experience }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.projects_count.id_for_label }}">Projects worked on</label>
+                {{ form.projects_count }}
+            </div>
+        </div>
+
+        <div class="field-row">
+            <div class="form-group">
+                <label for="{{ form.current_location.id_for_label }}">Current location</label>
+                {{ form.current_location }}
+            </div>
+            <div class="form-group">
+                <label for="{{ form.qualification.id_for_label }}">Qualification</label>
+                {{ form.qualification }}
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.profile_status.id_for_label }}">Profile status</label>
+            {{ form.profile_status }}
+            <div class="form-help">Set to "Open To Change" to be included in AI job matching.</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary mt-2">Save Changes</button>
+    </form>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3>Skills</h3>
+    </div>
+
+    {% if job_seeker_skills %}
+        <ul class="chip-list mb-0">
+            {% for js in job_seeker_skills %}
+                <li class="chip">
+                    {{ js.skill.name }} &middot; {{ js.get_proficiency_level_display }}{% if js.years_of_experience %} &middot; {{ js.years_of_experience }}y{% endif %}
+                    <form action="{% url 'job_seekers:remove_skill' js.id %}" method="post">
+                        {% csrf_token %}
+                        <button type="submit" class="chip-remove" title="Remove skill">&times;</button>
+                    </form>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="text-sm text-muted">No skills added yet.</p>
+    {% endif %}
+
+    <form action="{% url 'job_seekers:add_skill' %}" method="post" class="mt-4">
+        {% csrf_token %}
+        <div class="field-row">
+            <div class="form-group">
+                <label for="{{ skill_form.skill_name.id_for_label }}">Skill name</label>
+                {{ skill_form.skill_name }}
+            </div>
+            <div class="form-group">
+                <label for="{{ skill_form.proficiency_level.id_for_label }}">Proficiency</label>
+                {{ skill_form.proficiency_level }}
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="{{ skill_form.years_of_experience.id_for_label }}">Years of experience (optional)</label>
+            {{ skill_form.years_of_experience }}
+        </div>
+        <button type="submit" class="btn btn-secondary">Add Skill</button>
+    </form>
+</div>
+{% endblock %}

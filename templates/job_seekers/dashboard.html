@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Dashboard &mdash; ProfileOnBoarder{% endblock %}
+
+{% block content %}
+<div class="flex-between">
+    <div>
+        <h1>Welcome back, {{ profile.full_name }}</h1>
+        <p class="text-muted mb-0">
+            Profile status:
+            {% if profile.profile_status == 'open_to_change' %}
+                <span class="badge badge-success">Open To Change</span>
+            {% else %}
+                <span class="badge badge-neutral">Working</span>
+            {% endif %}
+            &nbsp;&middot;&nbsp;
+            Resume:
+            {% if profile.extraction_status == 'success' %}
+                <span class="badge badge-success">Extracted</span>
+            {% elif profile.extraction_status == 'processing' %}
+                <span class="badge badge-warning">Processing</span>
+            {% elif profile.extraction_status == 'failed' %}
+                <span class="badge badge-danger">Needs Review</span>
+            {% else %}
+                <span class="badge badge-neutral">Not Uploaded</span>
+            {% endif %}
+        </p>
+    </div>
+    <a href="{% url 'job_seekers:resume_upload' %}" class="btn btn-primary">
+        {% if profile.resume_file %}Re-upload Resume{% else %}Upload Resume{% endif %}
+    </a>
+</div>
+
+<div class="stat-grid mt-5">
+    <div class="stat-tile">
+        <div class="stat-value">{{ matches_count }}</div>
+        <div class="stat-label">AI Job Matches</div>
+    </div>
+    <div class="stat-tile">
+        <div class="stat-value">{{ applications_count }}</div>
+        <div class="stat-label">Applications Submitted</div>
+    </div>
+    <div class="stat-tile">
+        <div class="stat-value">{{ profile.total_experience|default:"—" }}</div>
+        <div class="stat-label">Years of Experience</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="section-title">
+        <h3>Top Matches</h3>
+        <a href="{% url 'job_seekers:matches' %}" class="text-sm">View all &rarr;</a>
+    </div>
+
+    {% if top_matches %}
+        {% for match in top_matches %}
+            <div class="list-row">
+                <div class="list-row-main">
+                    <h4>{{ match.job_posting.job_title }}</h4>
+                    <div class="list-row-meta">{{ match.job_posting.employer.company_name }} &middot; {{ match.job_posting.job_location|default:"Location TBD" }}</div>
+                </div>
+                <div class="match-score" style="max-width: 220px;">
+                    <div class="match-score-track">
+                        <div class="match-score-fill" style="width: {{ match.matching_score }}%;"></div>
+                    </div>
+                    <div class="match-score-value {% if match.matching_score >= 80 %}strong{% elif match.matching_score >= 60 %}moderate{% else %}weak{% endif %}">{{ match.matching_score }}%</div>
+                </div>
+            </div>
+        {% endfor %}
+    {% else %}
+        <div class="empty-state">
+            <h3>No matches yet</h3>
+            <p>Upload your resume so our AI can start matching you to open roles.</p>
+        </div>
+    {% endif %}
+</div>
+
+<div class="card">
+    <div class="section-title">
+        <h3>Recommended Learning</h3>
+        <a href="{% url 'job_seekers:recommendations' %}" class="text-sm">View all &rarr;</a>
+    </div>
+    {% if recommendations %}
+        {% for rec in recommendations %}
+            <div class="recommendation-card">
+                <div>
+                    <strong>{{ rec.missing_skill }}</strong>
+                    <div class="text-sm text-muted">{{ rec.get_resource_type_display }} on {{ rec.resource_platform|default:"a recommended platform" }}</div>
+                </div>
+                <span class="badge {% if rec.priority_level == 3 %}badge-danger{% elif rec.priority_level == 2 %}badge-warning{% else %}badge-neutral{% endif %}">{{ rec.get_priority_level_display }}</span>
+            </div>
+        {% endfor %}
+    {% else %}
+        <p class="text-sm text-muted">No skill gap recommendations yet &mdash; these appear automatically once you have job matches.</p>
+    {% endif %}
+</div>
+{% endblock %}

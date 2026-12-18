@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ object.job_title }} &mdash; ProfileOnBoarder{% endblock %}
+
+{% block content %}
+<div class="card auth-card" style="max-width: 680px;">
+    <div class="card-header">
+        <h2>Edit job posting</h2>
+    </div>
+    <p class="text-sm">
+        Updating the title or description will re-run AI extraction and re-match this posting
+        against job seekers, since the previously extracted details may no longer be accurate.
+    </p>
+
+    <form method="post" novalidate>
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="{{ form.job_title.id_for_label }}">Job title</label>
+            {{ form.job_title }}
+            {% if form.job_title.errors %}<div class="form-errors">{{ form.job_title.errors|join:", " }}</div>{% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="{{ form.job_description.id_for_label }}">Job description</label>
+            {{ form.job_description }}
+            {% if form.job_description.errors %}<div class="form-errors">{{ form.job_description.errors|join:", " }}</div>{% endif %}
+            <div class="form-help">Include responsibilities, requirements, qualifications, location, CTC, and WFH policy for the most accurate extraction.</div>
+        </div>
+
+        <div class="btn-group mt-3">
+            <button type="submit" class="btn btn-primary">Save &amp; Re-extract with AI</button>
+            <a href="{% url 'jobs:posting_detail' object.pk %}" class="btn btn-outline">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

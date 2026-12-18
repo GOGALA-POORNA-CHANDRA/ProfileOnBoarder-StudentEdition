@@ -1,0 +1,77 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ProfileOnBoarder{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/main.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+<div class="page-wrapper">
+    <header class="navbar">
+        <div class="container navbar-inner">
+            <a href="{% url 'users:landing' %}" class="brand">
+                <span class="brand-mark">PO</span>
+                ProfileOnBoarder
+            </a>
+
+            {% if user.is_authenticated %}
+                <nav class="nav-links">
+                    {% if user.is_job_seeker %}
+                        <a href="{% url 'job_seekers:dashboard' %}">Dashboard</a>
+                        <a href="{% url 'job_seekers:resume_upload' %}">Resume</a>
+                        <a href="{% url 'job_seekers:profile' %}">Profile</a>
+                        <a href="{% url 'jobs:browse' %}">Browse Jobs</a>
+                        <a href="{% url 'job_seekers:matches' %}">Matches</a>
+                        <a href="{% url 'jobs:my_applications' %}">Applications</a>
+                        <a href="{% url 'job_seekers:recommendations' %}">Learning</a>
+                        <a href="{% url 'matching:chatbot' %}">Support</a>
+                    {% elif user.is_employer %}
+                        <a href="{% url 'employers:dashboard' %}">Dashboard</a>
+                        <a href="{% url 'jobs:create_posting' %}">Post a Job</a>
+                        <a href="{% url 'jobs:my_postings' %}">My Postings</a>
+                        <a href="{% url 'employers:profile' %}">Company Profile</a>
+                        <a href="{% url 'matching:chatbot' %}">Support</a>
+                    {% endif %}
+                </nav>
+                <div class="nav-user">
+                    <span class="role-pill">{{ user.get_role_display }}</span>
+                    <span class="text-sm text-muted">{{ user.username }}</span>
+                    <form action="{% url 'users:logout' %}" method="post" style="display:inline;">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline btn-sm">Logout</button>
+                    </form>
+                </div>
+            {% else %}
+                <div class="nav-user">
+                    <a href="{% url 'users:login' %}" class="btn btn-outline btn-sm">Login</a>
+                    <a href="{% url 'users:signup_job_seeker' %}" class="btn btn-primary btn-sm">Get Started</a>
+                </div>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            {% if messages %}
+                <ul class="messages">
+                    {% for message in messages %}
+                        <li class="alert alert-{{ message.tags }}">{{ message }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            &copy; {% now "Y" %} ProfileOnBoarder &mdash; AI-powered job matching for job seekers and employers.
+        </div>
+    </footer>
+</div>
+</body>
+</html>

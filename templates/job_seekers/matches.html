@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}My Matches &mdash; ProfileOnBoarder{% endblock %}
+
+{% block content %}
+<h1>AI Job Matches</h1>
+<p class="text-muted">Ranked by AI match score, based on your resume and skills.</p>
+
+{% include "partials/search_box.html" with query=search_query placeholder="Search by job title, company, or location..." %}
+
+<div class="card">
+    {% if matches %}
+        {% for match in matches %}
+            <div class="list-row">
+                <div class="list-row-main" style="max-width: 60%;">
+                    <h4>{{ match.job_posting.job_title }}</h4>
+                    <div class="list-row-meta">
+                        {{ match.job_posting.employer.company_name }} &middot;
+                        {{ match.job_posting.job_location|default:"Location TBD" }} &middot;
+                        {{ match.job_posting.get_posting_status_display }}
+                    </div>
+                    {% if match.matching_reasons %}<p class="text-sm mt-2 mb-0">{{ match.matching_reasons }}</p>{% endif %}
+                </div>
+                <div class="flex-gap-3">
+                    <div class="match-score" style="width: 160px;">
+                        <div class="match-score-track">
+                            <div class="match-score-fill" style="width: {{ match.matching_score }}%;"></div>
+                        </div>
+                        <div class="match-score-value {% if match.matching_score >= 80 %}strong{% elif match.matching_score >= 60 %}moderate{% else %}weak{% endif %}">{{ match.matching_score }}%</div>
+                    </div>
+                    {% if match.job_posting.posting_status == 'open' %}
+                        <form action="{% url 'jobs:apply' match.job_posting.id %}" method="post">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary btn-sm">Apply</button>
+                        </form>
+                    {% endif %}
+                </div>
+            </div>
+        {% endfor %}
+    {% elif search_query %}
+        <div class="empty-state">
+            <h3>No matches found for "{{ search_query }}"</h3>
+            <a href="{% url 'job_seekers:matches' %}" class="btn btn-outline">Clear search</a>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <h3>No matches yet</h3>
+            <p>Upload your resume to let AI start matching you with open roles.</p>
+            <a href="{% url 'job_seekers:resume_upload' %}" class="btn btn-primary">Upload Resume</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

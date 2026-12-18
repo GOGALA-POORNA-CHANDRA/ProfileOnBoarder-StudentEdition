@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Upload Resume &mdash; ProfileOnBoarder{% endblock %}
+
+{% block content %}
+<div class="card auth-card">
+    <div class="card-header">
+        <h2>Upload your resume</h2>
+    </div>
+    <p class="text-sm">
+        Upload a PDF resume (max 10 MB). Our AI will automatically extract your name, contact details,
+        experience, skills, qualification, and project count, then start matching you to open job postings.
+    </p>
+
+    {% if profile.resume_file %}
+        <p class="text-sm">Current resume: <a href="{{ profile.resume_file.url }}" target="_blank" rel="noopener">{{ profile.resume_file.name }}</a></p>
+    {% endif %}
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="{{ form.resume_file.id_for_label }}">Resume (PDF)</label>
+            {{ form.resume_file }}
+            {% if form.resume_file.errors %}<div class="form-errors">{{ form.resume_file.errors|join:", " }}</div>{% endif %}
+            <div class="form-help">Only .pdf files, up to 10 MB.</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block mt-3">Upload &amp; Extract with AI</button>
+    </form>
+</div>
+{% endblock %}
